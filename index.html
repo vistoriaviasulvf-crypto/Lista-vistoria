@@ -4,52 +4,319 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#121212">
-<meta name="description" content="Lista offline de vistoria de veículos">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Lista de Vistoria</title>
+
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#121212;color:#fff;margin:0;padding:20px}
-h1{color:#fff;font-size:20px;margin:0 0 5px 0}.credito{color:#999;font-size:12px;margin-bottom:20px}
-.filtros{display:flex;gap:8px;margin-bottom:20px}.filtros button{background:#2a2a2a;color:#fff;border:1px solid #444;padding:8px 16px;border-radius:6px;cursor:pointer}.filtros button.ativo{background:#0d6efd;border-color:#0d6efd}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.coluna{display:flex;flex-direction:column;gap:8px}
-.carro{background:#2a2a2a;color:#fff;border:1px solid #444;padding:12px;border-radius:6px;cursor:pointer;text-align:left;font-size:14px}.carro.feito{background:#1e4620;color:#4ade80;border-color:#4ade80}.carro:hover{opacity:.8}
-.reset{background:#dc3545;color:#fff;border:none;padding:12px;border-radius:6px;cursor:pointer;margin-top:40px}
-.confirmacao{position:fixed;top:70px;right:20px;left:20px;max-width:320px;margin-left:auto;background:#2a2a2a;border:1px solid #444;padding:16px;border-radius:8px;z-index:999;display:none;box-shadow:0 8px 30px #0008}
-.confirmacao.mostrar{display:block}.confirmacao p{margin:0 0 12px 0;color:#fff}.confirmacao button{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;margin-left:8px}
-.btn-confirmar{background:#28a745;color:#fff}.btn-cancelar{background:#6c757d;color:#fff}
-.status{color:#8ab4f8;font-size:12px;margin:0 0 12px}
-@media(max-width:768px){.grid{grid-template-columns:1fr}}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 14px;
+  background: #121212;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+}
+
+.topo {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 21px;
+  margin: 0 0 5px;
+}
+
+.credito {
+  color: #999;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.progresso {
+  display: inline-block;
+  padding: 12px 16px;
+  background: #183c28;
+  border: 1px solid #3da463;
+  border-radius: 10px;
+  color: #6ee792;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.barra {
+  width: 100%;
+  height: 9px;
+  background: #333;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.barraInterna {
+  height: 100%;
+  background: #22c55e;
+  width: 0%;
+  transition: width .2s;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.filtros button {
+  padding: 14px 4px;
+  border-radius: 10px;
+  border: 2px solid #444;
+  background: #292929;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.filtros button.ativo {
+  background: #347df0;
+  border-color: #347df0;
+}
+
+.painel {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.tituloColuna {
+  font-size: 12px;
+  font-weight: bold;
+  color: #999;
+  letter-spacing: 1px;
+  margin: 6px 4px 14px;
+  border-bottom: 2px solid #333;
+  padding-bottom: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.coluna {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.carro {
+  background: #292929;
+  border: 1px solid #3b3b3b;
+  border-radius: 12px;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+}
+
+.carro.feito {
+  background: #19452b;
+  border-color: #46a768;
+  color: #65df8a;
+}
+
+.carro.feito::before {
+  content: "✓ ";
+}
+
+.carro.oculto {
+  display: none;
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 8px;
+  }
+
+  .grid {
+    gap: 8px;
+  }
+
+  .coluna {
+    padding: 8px;
+  }
+
+  .lista {
+    gap: 6px;
+  }
+
+  .carro {
+    min-height: 55px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .tituloColuna {
+    font-size: 10px;
+  }
+
+  .filtros button {
+    font-size: 12px;
+  }
+}
 </style>
 </head>
+
 <body>
-<h1>Lista de Vistoria</h1><div class="credito">desenvolvido por Vitor</div>
-<p class="status" id="status">Dados salvos neste dispositivo.</p>
-<div class="filtros">
-<button class="ativo" data-filtro="todos" onclick="filtrar('todos',this)">Todos</button>
-<button data-filtro="feitos" onclick="filtrar('feitos',this)">Feitos</button>
-<button data-filtro="pendentes" onclick="filtrar('pendentes',this)">Pendentes</button>
+
+<div class="topo">
+  <h1>Lista de Vistoria</h1>
+  <div class="credito">desenvolvido por Vitor</div>
+
+  <div class="progresso" id="progresso">
+    ✓ Progresso: 0/0 - 0%
+  </div>
+
+  <div class="filtros">
+    <button class="ativo" onclick="filtrar('todos',this)">☷ Todos</button>
+    <button onclick="filtrar('feitos',this)">✓ Feitos</button>
+    <button onclick="filtrar('pendentes',this)">◷ Pendentes</button>
+  </div>
+
+  <div class="barra">
+    <div class="barraInterna" id="barra"></div>
+  </div>
 </div>
-<div class="grid"><div class="coluna" id="col1"></div><div class="coluna" id="col2"></div></div>
-<button class="reset" onclick="resetar()">Resetar Tudo</button>
-<div class="confirmacao" id="confirmBox"><p id="confirmTexto">Confirmar Vistoria?</p>
-<button class="btn-confirmar" onclick="confirmarSim()">Confirmar</button><button class="btn-cancelar" onclick="confirmarNao()">Cancelar</button></div>
+
+<div class="grid">
+
+  <div class="coluna">
+    <div class="tituloColuna">COLUNA 1 - 8923 A 9412</div>
+    <div class="lista" id="col1"></div>
+  </div>
+
+  <div class="coluna">
+    <div class="tituloColuna">COLUNA 2 - 70012 A 70423</div>
+    <div class="lista" id="col2"></div>
+  </div>
+
+</div>
+
 <script>
-const carros=['8923','8924','8925','8926','8927','8928','8929','8930','8931','8932','8933','8934','8935','8936','8937','8938','8939','8940','8941','8942','8943','8944','8945','8946','8947','8948','8949','8950','8951','8952','8953','8954','8955','8956','8957','8958','8959','8960','8961','8962','8963','8964','8965','8966','8967','8968','8969','8970','8971','8972','8973','8974','8975','8976','8977','8978','8979','8980','8981','8982','8983','8984','8985','8986','8987','8988','8989','8990','8991','8992','8993','8994','8995','8996','8997','8998','8999','9000','9400','9401','9402','9403','9404','9405','9406','9407','9408','9409','9410','9411','9412','70012','70014','70016','70018','70020','70022','70024','70026','70028','70030','70032','70034','70036','70038','70040','70042','70044','70046','70048','70050','70052','70054','70056','70058','70060','70062','70064','70066','70068','70070','70072','70074','70076','70078','70080','70082','70084','70086','70088','70090','70092','70094','70096','70098','70100','70102','70104','70106','70108','70110','70112','70114','70116','70118','70120','70122','70124','70126','70128','70130','70132','70134','70136','70138','70140','70142','70144','70146','70148','70150','70152','70154','70156','70158','70160','70162','70164','70166','70168','70170','70172','70174','70176','70178','70180','70182','70184','70186','70188','70190','70192','70194','70196','70198','70200','70202','70204','70206','70208','70210','70212','70214','70216','70218','70220','70222','70224','70226','70228','70230','70232','70234','70236','70238','70240','70242','70244','70246','70248','70250','70252','70254','70256','70258','70260','70262','70264','70266','70268','70270','70272','70274','70276','70278','70280','70282','70284','70286','70288','70290','70292','70294','70296','70298','70300','70302','70304','70306','70308','70310','70312','70314','70316','70318','70320','70322','70324','70326','70328','70330','70332','70334','70336','70338','70340','70342','70344','70346','70348','70350','70352','70354','70356','70358','70360','70362','70364','70366','70368','70370','70372','70374','70376','70378','70380','70382','70384','70386','70388','70390','70392','70394','70396','70398','70400','70402','70404','70406','70408','70410','70412','70414','70416','70418','70420','70421','70422','70423'];
-const chave='vistoria';
-let feitos=[];try{feitos=JSON.parse(localStorage.getItem(chave)||'[]')}catch(e){feitos=[]}
-let filtroAtual='todos',carroPendente=null;
-function render(){const c1=document.getElementById('col1'),c2=document.getElementById('col2');c1.innerHTML='';c2.innerHTML='';
-carros.forEach((num,i)=>{const feito=feitos.includes(num);if(filtroAtual==='feitos'&&!feito)return;if(filtroAtual==='pendentes'&&feito)return;
-const btn=document.createElement('button');btn.className='carro'+(feito?' feito':'');btn.textContent=num;btn.onclick=()=>toggle(num);
-if(i<carros.indexOf('70012'))c1.appendChild(btn);else c2.appendChild(btn);});}
-function toggle(num){if(feitos.includes(num)){feitos=feitos.filter(n=>n!==num);salvar();render();}else{carroPendente=num;document.getElementById('confirmTexto').textContent='Confirmar vistoria do veículo '+num+'?';document.getElementById('confirmBox').classList.add('mostrar');}}
-function confirmarSim(){if(carroPendente&&!feitos.includes(carroPendente)){feitos.push(carroPendente);salvar();render();}carroPendente=null;document.getElementById('confirmBox').classList.remove('mostrar');}
-function confirmarNao(){carroPendente=null;document.getElementById('confirmBox').classList.remove('mostrar');}
-function filtrar(t,btn){filtroAtual=t;document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('ativo'));btn.classList.add('ativo');render();}
-function resetar(){if(confirm('Resetar tudo? Esta ação desmarcará todos os veículos.')){feitos=[];salvar();render();}}
-function salvar(){localStorage.setItem(chave,JSON.stringify(feitos));document.getElementById('status').textContent='Salvo neste dispositivo • '+feitos.length+' vistoriados';}
-document.getElementById('status').textContent='Salvo neste dispositivo • '+feitos.length+' vistoriados';render();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{document.getElementById('status').textContent='Dados locais ativos; cache offline precisa ser instalado via servidor HTTPS.'}));}
+const lista1 = [
+'8923','8934','9001','9012','9023','9034',
+'9045','9056','9067','9078','9089','9090',
+'9101','9112','9123','9234','9245','9256',
+'9267','9278','9289','9290','9301','9323',
+'9334','9345','9356','9378','9389','9390',
+'9401','9412'
+];
+
+const lista2 = [
+'70012','70023','70034','70045','70056','70067',
+'70078','70089','70090','70101','70112','70123',
+'70134','70145','70156','70167','70178','70189',
+'70190','70201','70223','70234','70245','70267',
+'70278','70289','70290','70301','70312','70323',
+'70334','70345','70356','70367','70378','70389'
+];
+
+const chave = 'vistoria';
+let feitos = JSON.parse(localStorage.getItem(chave) || '[]');
+let filtro = 'todos';
+
+function montar(id, numeros) {
+  const div = document.getElementById(id);
+
+  numeros.forEach(numero => {
+    const botao = document.createElement('div');
+    botao.className = 'carro';
+    botao.textContent = numero;
+    botao.dataset.numero = numero;
+
+    if(feitos.includes(numero)) {
+      botao.classList.add('feito');
+    }
+
+    botao.onclick = () => marcar(numero);
+    div.appendChild(botao);
+  });
+}
+
+function marcar(numero) {
+  if(feitos.includes(numero)) {
+    feitos = feitos.filter(n => n !== numero);
+  } else {
+    feitos.push(numero);
+  }
+
+  localStorage.setItem(chave, JSON.stringify(feitos));
+  atualizar();
+}
+
+function atualizar() {
+  const total = lista1.length + lista2.length;
+  const concluidos = lista1.concat(lista2)
+    .filter(n => feitos.includes(n)).length;
+
+  const porcentagem = total
+    ? Math.round(concluidos / total * 100)
+    : 0;
+
+  document.getElementById('progresso').textContent =
+    `✓ Progresso: ${concluidos}/${total} - ${porcentagem}%`;
+
+  document.getElementById('barra').style.width =
+    porcentagem + '%';
+
+  document.querySelectorAll('.carro').forEach(botao => {
+    const numero = botao.dataset.numero;
+
+    botao.classList.toggle('feito', feitos.includes(numero));
+
+    const mostrar =
+      filtro === 'todos' ||
+      (filtro === 'feitos' && feitos.includes(numero)) ||
+      (filtro === 'pendentes' && !feitos.includes(numero));
+
+    botao.classList.toggle('oculto', !mostrar);
+  });
+}
+
+function filtrar(tipo, botao) {
+  filtro = tipo;
+
+  document.querySelectorAll('.filtros button')
+    .forEach(b => b.classList.remove('ativo'));
+
+  botao.classList.add('ativo');
+  atualizar();
+}
+
+montar('col1', lista1);
+montar('col2', lista2);
+atualizar();
 </script>
-</body></html>
+
+</body>
+</html>
