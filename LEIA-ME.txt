@@ -1,0 +1,16 @@
+CONTEÚDO — LISTA DE VISTORIA OFFLINE
+
+Arquivos:
+- index.html: aplicativo e lista.
+- manifest.json: configurações para instalar como aplicativo.
+- sw.js: cache de recursos para uso offline.
+- icon.svg: ícone.
+
+IMPORTANTE:
+O armazenamento de progresso (localStorage) permanece no mesmo navegador/dispositivo/origem.
+Para o cache offline e instalação PWA funcionarem, estes arquivos precisam ser hospedados uma vez
+em uma origem HTTPS (por exemplo, hospedagem estática). Depois de abrir e instalar, o cache
+permite o uso offline. Abrir index.html diretamente como arquivo não instala o PWA e não ativa
+o Service Worker.
+
+Não limpe os dados do navegador nem desinstale o app, pois isso pode apagar o progresso.
