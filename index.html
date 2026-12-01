@@ -3,97 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lista de Vistoria</title>
+<title>Conecta Via Sul Vistoria</title>
+<meta name="theme-color" content="#121212">
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#121212;color:#fff;margin:0;padding:20px}
-h1{color:#fff;font-size:20px;margin:0 0 5px 0}
-.credito{color:#999;font-size:12px;margin-bottom:20px}
-.filtros{display:flex;gap:8px;margin-bottom:20px}
-.filtros button{background:#2a2a2a;color:#fff;border:1px solid #444;padding:8px 16px;border-radius:6px;cursor:pointer}
-.filtros button.ativo{background:#0d6efd;border-color:#0d6efd}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.coluna{display:flex;flex-direction:column;gap:8px}
-.carro{background:#2a2a2a;color:#fff;border:1px solid #444;padding:12px;border-radius:6px;cursor:pointer;text-align:left;font-size:14px}
-.carro.feito{background:#1e4620;color:#4ade80;border-color:#4ade80}
-.reset{background:#dc3545;color:#fff;border:none;padding:12px;border-radius:6px;cursor:pointer;margin-top:100px}
-.confirmacao{position:fixed;top:70px;right:20px;background:#2a2a2a;border:1px solid #444;padding:16px;border-radius:8px;z-index:999;display:none}
-.confirmacao.mostrar{display:block}
-.confirmacao p{margin:0 0 12px 0;color:#fff}
-.confirmacao button{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;margin-left:8px}
-.btn-confirmar{background:#28a745;color:#fff}
-.btn-cancelar{background:#6c757d;color:#fff}
-@media(max-width:768px){.grid{grid-template-columns:1fr}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#121212;color:#e0e0e0;padding:16px}
+h1{font-size:22px;font-weight:600;margin-bottom:4px;color:#fff}
+.sub{color:#888;font-size:13px;margin-bottom:16px}
+.info{color:#0d6efd;font-size:13px;margin-bottom:16px}
+.filtros{display:flex;gap:8px;margin-bottom:16px}
+.filtros button{background:#1e1e1e;color:#999;border:1px solid #333;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
+.filtros button.ativo{background:#0d6efd;color:#fff;border-color:#0d6efd}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.carro{background:#1e1e1e;color:#e0e0e0;border:1px solid #333;padding:14px;border-radius:8px;cursor:pointer;text-align:center;font-size:15px;transition:all .2s}
+.carro:hover{background:#252525}
+.carro.feito{background:#1e3a1e;color:#4ade80;border-color:#2d5a2d}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<h1>Lista de Vistoria</h1>
-<div class="credito">desenvolvido por Vitor</div>
+<h1>Conecta Via Sul Vistoria</h1>
+<div class="sub">desenvolvido por Vitor</div>
+<div class="info" id="info">Salvo neste dispositivo • 0 vistoriados</div>
 <div class="filtros">
-<button class="ativo" onclick="filtrar('todos')">Todos</button>
-<button onclick="filtrar('feitos')">Feitos</button>
-<button onclick="filtrar('pendentes')">Pendentes</button>
+<button class="ativo" onclick="filtrar('todos',this)">Todos</button>
+<button onclick="filtrar('feitos',this)">Feitos</button>
+<button onclick="filtrar('pendentes',this)">Pendentes</button>
 </div>
-<div class="grid">
-<div class="coluna" id="col1"></div>
-<div class="coluna" id="col2"></div>
-</div>
-<button class="reset" onclick="resetar()">Resetar Tudo</button>
-<div class="confirmacao" id="confirmBox">
-<p>Confirmar Vistoria?</p>
-<button class="btn-confirmar" onclick="confirmarSim()">Confirmar</button>
-<button class="btn-cancelar" onclick="confirmarNao()">Cancelar</button>
-</div>
+<div class="grid" id="grid"></div>
 <script>
-const carros=['8923','8924','8925','8926','8927','8928','8929','8930','8931','8932','8933','8934','8935','8936','8937','8938','8939','8940','8941','8942','8943','8944','8945','8946','8947','8948','8949','8950','8951','8952','8953','8954','8955','8956','8957','8958','8959','8960','8961','8962','8963','8964','8965','8966','8967','8968','8969','8970','8971','8972','8973','8974','8975','8976','8977','8978','8979','8980','8981','8982','8983','8984','8985','8986','8987','8988','8989','8990','8991','8992','8993','8994','8995','8996','8997','8998','8999','9000','9400','9401','9402','9403','9404','9405','9406','9407','9408','9409','9410','9411','9412','70012','70014','70016','70018','70020','70022','70024','70026','70028','70030','70032','70034','70036','70038','70040','70042','70044','70046','70048','70050','70052','70054','70056','70058','70060','70062','70064','70066','70068','70070','70072','70074','70076','70078','70080','70082','70084','70086','70088','70090','70092','70094','70096','70098','70100','70102','70104','70106','70108','70110','70112','70114','70116','70118','70120','70122','70124','70126','70128','70130','70132','70134','70136','70138','70140','70142','70144','70146','70148','70150','70152','70154','70156','70158','70160','70162','70164','70166','70168','70170','70172','70174','70176','70178','70180','70182','70184','70186','70188','70190','70192','70194','70196','70198','70200','70202','70204','70206','70208','70210','70212','70214','70216','70218','70220','70222','70224','70226','70228','70230','70232','70234','70236','70238','70240','70242','70244','70246','70248','70250','70252','70254','70256','70258','70260','70262','70264','70266','70268','70270','70272','70274','70276','70278','70280','70282','70284','70286','70288','70290','70292','70294','70296','70298','70300','70302','70304','70306','70308','70310','70312','70314','70316','70318','70320','70322','70324','70326','70328','70330','70332','70334','70336','70338','70340','70342','70344','70346','70348','70350','70352','70354','70356','70358','70360','70362','70364','70366','70368','70370','70372','70374','70376','70378','70380','70382','70384','70386','70388','70390','70392','70394','70396','70398','70400','70402','70404','70406','70408','70410','70412','70414','70416','70418','70420','70421','70422','70423'];
-let feitos=JSON.parse(localStorage.getItem('vistoria')||'[]');
-let filtroAtual='todos';
-let carroPendente=null;
+const carros=[9012,9023,9034,9045,9056,9067,9078,9089,9090,9101,9112,9123,9234,9245,9256,70045,70056,70067,70078,70089,70090,70101,70112,70123,70134,70145,70156,70167,70178,70189];
+let feitos=JSON.parse(localStorage.getItem('conecta_vistoria')||'[]');
+let filtro='todos';
 function render(){
-const c1=document.getElementById('col1');
-const c2=document.getElementById('col2');
-c1.innerHTML='';c2.innerHTML='';
-carros.forEach((num,i)=>{
+const grid=document.getElementById('grid');
+grid.innerHTML='';
+carros.forEach(num=>{
 const feito=feitos.includes(num);
-if(filtroAtual==='feitos'&&!feito)return;
-if(filtroAtual==='pendentes'&&feito)return;
+if(filtro==='feitos'&&!feito)return;
+if(filtro==='pendentes'&&feito)return;
 const btn=document.createElement('button');
 btn.className='carro'+(feito?' feito':'');
 btn.textContent=num;
 btn.onclick=()=>toggle(num);
-if(i<carros.indexOf('70012'))c1.appendChild(btn);else c2.appendChild(btn);
+grid.appendChild(btn);
 });
+document.getElementById('info').textContent=`Salvo neste dispositivo • ${feitos.length} vistoriados`;
 }
 function toggle(num){
 if(feitos.includes(num)){
 feitos=feitos.filter(n=>n!==num);
-salvar();render();
 }else{
-carroPendente=num;
-document.getElementById('confirmBox').classList.add('mostrar');
+feitos.push(num);
 }
-}
-function confirmarSim(){
-feitos.push(carroPendente);
-salvar();render();
-document.getElementById('confirmBox').classList.remove('mostrar');
-}
-function confirmarNao(){
-carroPendente=null;
-document.getElementById('confirmBox').classList.remove('mostrar');
-}
-function filtrar(t){
-filtroAtual=t;
-document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('ativo'));
-event.target.classList.add('ativo');
+localStorage.setItem('conecta_vistoria',JSON.stringify(feitos));
 render();
 }
-function resetar(){
-if(confirm('Resetar tudo?')){
-feitos=[];salvar();render();
-}
-}
-function salvar(){
-localStorage.setItem('vistoria',JSON.stringify(feitos));
+function filtrar(t,el){
+filtro=t;
+document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('ativo'));
+el.classList.add('ativo');
+render();
 }
 render();
 </script>
